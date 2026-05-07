@@ -29,6 +29,5 @@ func NewUrlHandler(api *gin.Engine, log *config.Logger, service url.UrlService, 
 }
 
 func (h *urlHandler) RouteList(rateLimiter gin.HandlerFunc) {
-	h.api.Use(rateLimiter)
-	h.api.GET("/:"+shortUrlParam, h.redirect)
+	h.api.GET("/:"+shortUrlParam, rateLimiter, h.redirect)
 }
