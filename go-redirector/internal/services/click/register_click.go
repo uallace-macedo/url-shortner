@@ -16,7 +16,7 @@ func (s *clickService) RegisterClick(urlId int64, c *gin.Context) {
 		Referrer:  c.Request.Referer(),
 	}
 
-	s.pgr.RegisterClick(c, click)
+	s.rdb.RegisterClick(c, click)
 }
 
 func anonymizeIp(ip string) string {

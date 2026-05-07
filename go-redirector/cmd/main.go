@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -9,8 +10,12 @@ import (
 	"github.com/uallace-macedo/url-shortner/go-redirector/internal/middleware"
 	pgRepo "github.com/uallace-macedo/url-shortner/go-redirector/internal/repository/postgres"
 	rdRepo "github.com/uallace-macedo/url-shortner/go-redirector/internal/repository/redis"
+	analyticsServ "github.com/uallace-macedo/url-shortner/go-redirector/internal/services/analytics"
 	clickServ "github.com/uallace-macedo/url-shortner/go-redirector/internal/services/click"
 	urlServ "github.com/uallace-macedo/url-shortner/go-redirector/internal/services/url"
+	"github.com/uallace-macedo/url-shortner/go-redirector/internal/worker"
+
+	health "github.com/uallace-macedo/url-shortner/go-redirector/internal/handler/health"
 )
 
 func main() {
@@ -23,7 +28,8 @@ func main() {
 	rdRepo := rdRepo.NewRedisRepository(rDb)
 
 	urlServ := urlServ.NewUrlService(pgRepo, rdRepo, rDb)
-	clickServ := clickServ.NewClickService(pgRepo)
+	clickServ := clickServ.NewClickService(rdRepo)
+	analyticsServ := analyticsServ.NewAnalyticsService(pgRepo, rdRepo)
 
 	rateLimiter := middleware.NewRateLimiter(
 		&middleware.RateLimiter{
@@ -36,8 +42,13 @@ func main() {
 	gin.SetMode(gin.DebugMode)
 	r := gin.Default()
 
-	urlHandl := urlHandl.NewUrlHandler(r, urlServ, clickServ)
+	healthHandler := health.NewUrlHandler(r)
+	healthHandler.RouteList(rateLimiter)
+
+	urlHandl := urlHandl.NewUrlHandler(r, logger, urlServ, clickServ, analyticsServ)
 	urlHandl.RouteList(rateLimiter)
 
+	go worker.StartAnalyticsWorker(context.Background(), logger, analyticsServ)
+	logger.Info("analytics worker started")
 	r.Run(":" + cfg.APIPort)
 }

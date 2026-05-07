@@ -2,7 +2,7 @@ package click
 
 import (
 	"github.com/gin-gonic/gin"
-	"github.com/uallace-macedo/url-shortner/go-redirector/internal/repository/postgres"
+	"github.com/uallace-macedo/url-shortner/go-redirector/internal/repository/redis"
 )
 
 type (
@@ -11,10 +11,10 @@ type (
 	}
 
 	clickService struct {
-		pgr postgres.PostgresRepository
+		rdb redis.RedisRepository
 	}
 )
 
-func NewClickService(pgr postgres.PostgresRepository) *clickService {
-	return &clickService{pgr: pgr}
+func NewClickService(rdb redis.RedisRepository) *clickService {
+	return &clickService{rdb: rdb}
 }
