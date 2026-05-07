@@ -10,7 +10,6 @@ func NewUrlHandler(api *gin.Engine) *healthHandler {
 	return &healthHandler{api: api}
 }
 
-func (h *healthHandler) RouteList(rateLimiter gin.HandlerFunc) {
-	h.api.Use(rateLimiter)
+func (h *healthHandler) RouteList() {
 	h.api.GET("/api/v1/health", h.health)
 }

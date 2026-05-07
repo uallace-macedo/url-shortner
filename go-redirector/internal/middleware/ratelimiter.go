@@ -32,7 +32,7 @@ func (rL *RateLimiter) allow(ctx context.Context, key string) bool {
 func (rL *RateLimiter) rateLimiterMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		path := c.Request.URL.Path
-		if path == "/favicon.ico" || path == "/robots.txt" {
+		if path == "/favicon.ico" || path == "/robots.txt" || path == "/" {
 			c.Next()
 			return
 		}

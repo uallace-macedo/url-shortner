@@ -34,8 +34,8 @@ func main() {
 	rateLimiter := middleware.NewRateLimiter(
 		&middleware.RateLimiter{
 			Client: rDb,
-			Limit:  3,
-			Window: 10 * time.Second,
+			Limit:  20,
+			Window: 1 * time.Minute,
 		},
 	)
 
@@ -43,7 +43,7 @@ func main() {
 	r := gin.Default()
 
 	healthHandler := health.NewUrlHandler(r)
-	healthHandler.RouteList(rateLimiter)
+	healthHandler.RouteList()
 
 	urlHandl := urlHandl.NewUrlHandler(r, logger, urlServ, clickServ, analyticsServ)
 	urlHandl.RouteList(rateLimiter)
