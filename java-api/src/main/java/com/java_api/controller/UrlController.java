@@ -19,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -74,10 +75,10 @@ public class UrlController {
         UUID userId = getUserId(auth);
 
         Url url = new Url();
-        url.setUrl(urlRequestDTO.url());
-        url.setCustomSlug(urlRequestDTO.customSlug());
-        url.setMaxClickCount(urlRequestDTO.maxClickCount());
-        url.setExpiresAt(urlRequestDTO.expiresAt());
+        Optional.ofNullable(urlRequestDTO.url()).ifPresent(url::setUrl);
+        Optional.ofNullable(urlRequestDTO.customSlug()).ifPresent(url::setCustomSlug);
+        Optional.ofNullable(urlRequestDTO.maxClickCount()).ifPresent(url::setMaxClickCount);
+        Optional.ofNullable(urlRequestDTO.expiresAt()).ifPresent(url::setExpiresAt);
 
         Url newUrl = urlService.create(userId, url);
 
