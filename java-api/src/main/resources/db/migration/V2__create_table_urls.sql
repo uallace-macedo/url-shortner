@@ -6,9 +6,10 @@ create table urls (
     click_count bigint,
     created_at TIMESTAMPTZ not null,
     custom_slug varchar(255),
-    expires_at TIMESTAMPTZ not null,
+    expires_at TIMESTAMPTZ,
     max_click_count bigint,
     url TEXT,
+    last_clicked_at TIMESTAMPTZ not null,
     user_id uuid not null,
 
     primary key (id),

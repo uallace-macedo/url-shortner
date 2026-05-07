@@ -58,10 +58,10 @@ public class Url {
 
     @PrePersist
     protected void onCreate() {
-        if(this.createdAt == null) {
-            this.createdAt = OffsetDateTime.now(ZoneOffset.UTC);
-        }
+        var now = OffsetDateTime.now(ZoneOffset.UTC);
 
+        this.createdAt = now;
+        this.lastClickedAt = now;
         this.active = true;
     }
 }
