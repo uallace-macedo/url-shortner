@@ -10,7 +10,7 @@ import (
 
 type PostgresRepository interface {
 	GetUrlByCustomSlug(ctx context.Context, customSlug string) (*model.UrlModel, error)
-	RegisterClick(ctx context.Context, click *model.ClickModel) error
+	BatchInsertClick(ctx context.Context, clicks []model.ClickModel, counts map[int64]int) error
 }
 
 type postgresRepository struct {

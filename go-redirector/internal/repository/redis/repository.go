@@ -10,6 +10,8 @@ import (
 type (
 	RedisRepository interface {
 		GetUrlByCustomSlug(ctx context.Context, customSlug string) *model.UrlRedirectResponse
+		GetAndClearQueue(ctx context.Context, key string) ([]string, error)
+		RegisterClick(ctx context.Context, clickModel *model.ClickModel) error
 	}
 
 	redisRepository struct {
