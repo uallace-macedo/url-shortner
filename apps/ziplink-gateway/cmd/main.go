@@ -1,7 +1,9 @@
 package main
 
-import ( "fmt" )
+import (
+	"github.com/uallace-macedo/ziplink/apps/ziplink-gateway/internal/infra/server"
+)
 
 func main() {
-   fmt.Println("Ziplink")
+	server.Build().Start()
 }
