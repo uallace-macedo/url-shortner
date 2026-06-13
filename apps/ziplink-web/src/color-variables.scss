@@ -1,0 +1,85 @@
+/* background */
+$bg-primary-dark: #0B0F19;
+$bg-secondary-dark: #131A26;
+$bg-light-dark: #1F2937;
+
+$bg-primary-light: #F8FAFC;
+$bg-secondary-light: #FFFFFF;
+$bg-light-light: #F1F5F9;
+
+/* base colors */
+$brand-primary: #10B981;
+$brand-secondary: #059669;
+$brand-accent: #3B82F6;
+
+/* fonts */
+$text-primary-dark: #F9FAFB;
+$text-secondary-dark: #9CA3AF;
+$text-accent-dark: #34D399;
+
+$text-primary-light: #0F172A;
+$text-secondary-light: #64748B;
+$text-accent-light: #047857;
+
+/* borders */
+$border-container-light: rgba(15, 23, 42, 0.05);
+$border-container-dark: rgba(255, 255, 255, 0.05);
+
+$border-light: rgba(15, 23, 42, 0.08);
+$border-dark: rgba(255, 255, 255, 0.08);
+
+/* shadows */
+$shadow-opacity-light: 0.25;
+$shadow-opacity-dark: 0.15;
+
+$card-shadow-light: 0 20px 40px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.02);
+$card-shadow-dark: 0 20px 40px rgba(0, 0, 0, 0.5);
+
+/* glows */
+$bg-glow-start-light: rgba(16, 185, 129, .07);
+$bg-glow-end-light: rgba(248, 250, 252, 0);
+
+$bg-glow-start-dark: rgba(16, 185, 129, .15);
+$bg-glow-end-dark: rgba(11, 15, 25, 0);
+
+:root {
+  --bg-primary: #{$bg-primary-light};
+  --bg-secondary: #{$bg-secondary-light};
+  --bg-light: #{$bg-light-light};
+
+  --brand-primary: #{$brand-primary};
+  --brand-secondary: #{$brand-secondary};
+  --brand-accent: #{$text-accent-light};
+
+  --text-primary: #{$text-primary-light};
+  --text-secondary: #{$text-secondary-light};
+  --text-accent: #{$text-accent-light};
+
+  --border-color: #{$border-light};
+  --border-container: #{$border-container-light};
+
+  --focus-shadow-opacity: #{$shadow-opacity-light};
+  --card-shadow: #{$card-shadow-light};
+
+  --bg-glow-start: #{$bg-glow-start-light};
+  --bg-glow-end: #{$bg-glow-end-light};
+}
+
+[data-theme="dark"] {
+  --bg-primary: #{$bg-primary-dark};
+  --bg-secondary: #{$bg-secondary-dark};
+  --bg-light: #{$bg-light-dark};
+
+  --text-primary: #{$text-primary-dark};
+  --text-secondary: #{$text-secondary-dark};
+  --text-accent: #{$text-accent-dark};
+
+  --border-color: #{$border-dark};
+  --border-container: #{$border-container-dark};
+
+  --focus-shadow-opacity: #{$shadow-opacity-dark};
+  --card-shadow: #{$card-shadow-dark};
+
+  --bg-glow-start: #{$bg-glow-start-dark};
+  --bg-glow-end: #{$bg-glow-end-dark};
+}

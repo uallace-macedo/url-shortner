@@ -1,0 +1,37 @@
+@import '../auth-shared';
+
+.auth-container {
+  max-width: 420px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin-bottom: 1.5rem;
+  font-size: .85rem;
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  input {
+    accent-color: var(--brand-primary);
+  }
+}
+
+.forgot-password {
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color .2s ease;
+
+  &:hover {
+    color: var(--brand-primary);
+  }
+}

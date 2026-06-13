@@ -1,0 +1,11 @@
+<button class="btn-toggle" (click)="toggle()">
+
+  <span *ngIf="getCurrentTheme() === 'light'">
+    <span class="emoji">🌙</span> Modo Escuro
+  </span>
+  
+  <span *ngIf="getCurrentTheme() === 'dark'">
+    <span class="emoji">☀️</span> Modo Claro
+  </span>
+  
+</button>

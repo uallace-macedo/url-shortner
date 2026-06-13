@@ -1,0 +1,42 @@
+@import '../auth-shared';
+
+.auth-container {
+  max-width: 460px;
+}
+
+.form-row {
+  margin-bottom: 1.25rem;
+  
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  gap: 1rem;
+}
+
+.terms-checkbox {
+  margin-bottom: 1.5rem;
+
+  display: flex;
+  align-items: flex-start;
+
+  font-size: .85rem;
+  color: var(--text-secondary);
+
+  cursor: pointer;
+  gap: .6rem;
+
+  input {
+    margin-top: 3px;
+    accent-color: var(--brand-primary);
+  }
+
+  a {
+    color: var(--brand-primary);
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
