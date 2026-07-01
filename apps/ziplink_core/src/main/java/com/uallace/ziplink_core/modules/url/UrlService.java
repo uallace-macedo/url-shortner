@@ -52,10 +52,8 @@ public class UrlService {
         if(updateRequestDTO.identifier() != null && urlRepository.existsByIdentifierAndUserId(
                     updateRequestDTO.identifier(),
                     userId
-            )
+            ) && !updateRequestDTO.identifier().equals(url.getIdentifier())
         ) throw new UrlIdentifierAlreadyExistsException();
-
-        if(updateRequestDTO.identifier() != null) url.setIdentifier(updateRequestDTO.identifier());
 
         if(updateRequestDTO.maxClickCount() != null) {
             if(updateRequestDTO.maxClickCount() < 0) {

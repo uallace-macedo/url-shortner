@@ -39,11 +39,6 @@ public class TokenService {
                 "roles", rolesStr
         ));
 
-        System.out.println("key: " + getKey());
-        System.out.println("user.email: " + user.getEmail());
-        System.out.println("user.password: " + user.getPassword());
-        System.out.println("claims: " + claims);
-
         try {
             return Jwts.builder()
                     .issuer("java-api")

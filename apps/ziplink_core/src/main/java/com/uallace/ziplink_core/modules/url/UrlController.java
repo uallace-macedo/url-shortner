@@ -1,6 +1,8 @@
 package com.uallace.ziplink_core.modules.url;
 
 import com.uallace.ziplink_core.infra.exceptions.custom.BadRequestException;
+import com.uallace.ziplink_core.modules.click.ClickService;
+import com.uallace.ziplink_core.modules.click.dto.ClickAnalyticsDTO;
 import com.uallace.ziplink_core.modules.url.dto.request.UrlCreateRequestDTO;
 import com.uallace.ziplink_core.modules.url.dto.request.UrlUpdateRequestDTO;
 import com.uallace.ziplink_core.modules.url.dto.response.UrlCreateResponseDTO;
@@ -22,6 +24,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UrlController {
     private final UrlService urlService;
+    private final ClickService clickService;
 
     @GetMapping("")
     public ResponseEntity<List<UrlDTO>> findAll(@AuthenticationPrincipal UserPrincipal user) {
@@ -71,6 +74,19 @@ public class UrlController {
             UUID parsedUrlId = UUID.fromString(urlId);
             urlService.delete(user.getId(), parsedUrlId);
             return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException("Please provide a valid url_id");
+        }
+    }
+
+    @GetMapping("/{id}/clicks")
+    public ResponseEntity<?> getClicks(
+        @PathVariable("id") String urlId
+    ) {
+        try {
+            UUID parsedUrlId = UUID.fromString(urlId);
+            List<ClickAnalyticsDTO> analytics = clickService.getClicksByUrlId(parsedUrlId);
+            return ResponseEntity.ok(analytics);
         } catch (IllegalArgumentException e) {
             throw new BadRequestException("Please provide a valid url_id");
         }

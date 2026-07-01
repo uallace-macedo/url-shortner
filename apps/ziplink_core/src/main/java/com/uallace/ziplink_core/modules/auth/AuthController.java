@@ -32,7 +32,7 @@ public class AuthController {
     public ResponseEntity<?> register(@Valid @RequestBody AuthRegisterDTO registerDTO) {
         UserEntity user = authService.register(registerDTO);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(UserMapper.INSTANCE.userEntityToDTO(user));
+            .body(UserMapper.INSTANCE.userEntityToDTO(user));
     }
 
     @PostMapping("/login")
@@ -48,6 +48,18 @@ public class AuthController {
 
         response.addCookie(cookie);
         return ResponseEntity.status(HttpStatus.OK)
-                .body(UserMapper.INSTANCE.userPrincipalToDTO(user));
+            .body(UserMapper.INSTANCE.userPrincipalToDTO(user));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(HttpServletResponse response) {
+        Cookie cookie = new Cookie(cookieName, "");
+        cookie.setHttpOnly(true);
+        cookie.setSecure(false);
+        cookie.setPath("/");
+        cookie.setMaxAge(0);
+
+        response.addCookie(cookie);
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 }
