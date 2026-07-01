@@ -16,38 +16,48 @@
 
 ## 🖥️ Demonstração & Preview
 
-Aqui você pode ver a API funcionando na prática (criando o slug e redirecionando):
+Confira abaixo o funcionamento da aplicação na prática, cobrindo os principais fluxos do sistema:
 
-<!-- ![GIF de demonstração ou Print do Postman](https://link-para-o-seu-gif.gif) -->
+### 1. Autenticação, Encurtamento e Relatórios
+Demonstração do fluxo completo de login, criação de um novo link curto, redirecionamento e consulta ao dashboard de métricas.
+![Fluxo Principal de Encurtamento e Métricas](assets/short.gif)
+
+### 2. Bloqueio por Limite de Acessos
+Demonstração do sistema de segurança bloqueando o redirecionamento após o link atingir o limite máximo de cliques configurado.
+![Bloqueio de Link Excedido](assets/block.gif)
+
+### 3. Atualização de Limite em Tempo Real
+Demonstração da edição do link para expandir o limite de acessos, liberando o redirecionamento instantaneamente.
+![Atualização de Limite de Cliques](assets/update.gif)
 
 ---
 
 ## 📐 Engenharia & Arquitetura do Sistema
 
-Este projeto desenhado seguindo alumas praticas de engenharia de software. Toda a especificação tecnica pode ser consultada nos links abaixo:
+Este projeto foi desenhado seguindo boas práticas de engenharia de software. Toda a especificação técnica pode ser consultada nos links abaixo:
 
-* [📄 Especificacao Tecnica](docs/technical-spec.md): Contem o Escopo, Requisitos Funcionais, Modelagem do Banco (DER) e os Diagramas de Sequencia das principais rotas.
-* [🧠 Decisoes Arquiteturais (ADRs)](docs/adr/0001-database-choice.md): Historico e justificativas dos trade-offs das tecnologias escolhidas.
+* [📄 Especificação Técnica](docs/technical-spec.md): Contém o Escopo, Requisitos Funcionais, Modelagem do Banco (DER) e os Diagramas de Sequência das principais rotas.
+* [🧠 Decisões Arquiteturais (ADRs)](docs/adr/0001-database-choice.md): Histórico e justificativas dos trade-offs das tecnologias escolhidas.
 
 ---
 
 ## 🛠️ Tecnologias Utilizadas
 
-* Java 21 / Spring Boot 3 (Gradle)
-* Golang 1.26.2
-* Angular 18
-* PostgreSQL & Redis
-* Docker & Docker Compose
+* **Backend (Core & Auth):** Java 21 / Spring Boot 3 (Gradle)
+* **Backend (High Performance Redirect):** Golang 1.26.2
+* **Frontend:** Angular 18
+* **Bancos de Dados:** PostgreSQL & Redis (Cache e Rate Limit)
+* **Infraestrutura:** Docker & Docker Compose
 
 ---
 
 ## ⚙️ Como Executar o Projeto
 
 ```bash
-# 1. Clone o repositorio
+# 1. Clone o repositório
 git clone https://github.com/uallace-macedo/ziplink.git
 
-# 2. Inicialize a aplicacao
+# 2. Inicialize a aplicação via Docker
 cd app
-docker-compose up -d
+docker compose up -d
 ```
