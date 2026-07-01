@@ -10,31 +10,33 @@
       <p>Crie a sua conta e acompanhe seus dados em tempo real</p>
     </div>
 
-    <form action="">
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
 
-      <div class="form-row">
-        <div class="form-group">
-          <label for="firstname">Nome</label>
-          <input type="text" id="firstname" class="input-control" placeholder="Uallace" required />
-        </div>
+      <div class="form-group">
+        <label for="name">Nome</label>
+        <input type="text" id="name" class="input-control" placeholder="Uallace" formControlName="name" />
+      </div>
 
-        <div class="form-group">
-          <label for="lastname">Sobrenome</label>
-          <input type="text" id="lastname" class="input-control" placeholder="Macedo" required />
-        </div>
+      <div class="form-group">
+        <label for="name">Email</label>
+        <input type="text" id="email" class="input-control" placeholder="uallace@email.com" formControlName="email" />
       </div>
 
       <div class="form-group">
         <label for="password">Senha</label>
-        <input type="text" id="password" class="input-control" placeholder="No mínimo 8 caracteres" required />
+        <input type="password" id="password" class="input-control" placeholder="No mínimo 8 caracteres" formControlName="password" />
       </div>
+
+      @if(registerForm.get('password')?.touched && registerForm.get('password')?.errors?.['minLength']) {
+        <span style="color: red;">A senha precisa ter no mínimo {{ registerForm.get('password')?.getError('minLength')?.requiredLength }} caracteres</span>
+      }
 
       <label class="terms-checkbox">
         <input type="checkbox" required />
         <span>Eu concordo com os <a href="#">Termos de Serviço</a> e com a <a href="#">Política de Privacidade</a> do Ziplink.</span>
       </label>
 
-      <button type="submit" class="btn-submit">Criar minha conta</button>
+      <button type="submit" [disabled]="registerForm.invalid" class="btn-submit">Criar minha conta</button>
 
     </form>
 

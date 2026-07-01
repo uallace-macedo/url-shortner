@@ -10,17 +10,27 @@
       <p>Bem-vindo de volta ao seu painel de métricas</p>
     </div>
   
-    <form action="">
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
   
       <div class="form-group">
         <label for="email">E-mail</label>
-        <input type="email" id="email" class="input-control" placeholder="email@email.com" required>
+        <input type="email" id="email" class="input-control" placeholder="email@email.com" formControlName="email">
       </div>
+
+      @if(loginForm.get('email')?.touched && loginForm.get('email')?.errors?.['required']) {
+        <span style="color: red;">O email é obrigatório!</span>
+      } @else if (loginForm.get('email')?.touched && loginForm.get('email')?.errors?.['email']) {
+        <span style="color: red;">Forneça um e-mail válido!</span>
+      }
   
       <div class="form-group">
         <label for="password">Senha</label>
-        <input type="password" id="password" class="input-control" placeholder="••••••••" required>
+        <input type="password" id="password" class="input-control" placeholder="••••••••" formControlName="password">
       </div>
+
+      @if(loginForm.get('password')?.touched && loginForm.get('password')?.errors?.['required']) {
+        <span style="color: red;">A senha é obrigatória!</span>
+      }
   
       <div class="form-actions">
         <label class="remember-me">
@@ -30,7 +40,7 @@
         <a href="#" class="forgot-password">Esqueceu a senha?</a>
       </div>
   
-      <button type="submit" class="btn-submit">Entrar</button>
+      <button [disabled]="loginForm.invalid" type="submit" class="btn-submit">Entrar</button>
   
     </form>
   

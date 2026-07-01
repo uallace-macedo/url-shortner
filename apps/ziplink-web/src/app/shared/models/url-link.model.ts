@@ -1,7 +1,8 @@
 export interface UrlLink {
+  id: string;
   identifier: string;
   url: string;
   slug: string;
-  clicks: number;
+  click_count: number;
   max_click_count?: number;
 }

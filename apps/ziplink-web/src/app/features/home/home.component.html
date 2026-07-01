@@ -1,76 +1,41 @@
 <div class="dashboard-container">
-
   <header class="dash-header">
     <div class="header-left">
       <div class="logo">zip<span>link</span></div>
       <p class="welcome-text">Bem-vindo(a) de volta, <strong>{{ username }}</strong> 👋</p>
     </div>
-
+    
     <div class="header-actions">
       <app-toggle-theme-btn></app-toggle-theme-btn>
-
       <button class="btn-primary" (click)="openAddUrlModal()">
         <span class="icon">+</span> Adicionar URL
       </button>
-
       <button class="btn-logout" (click)="logout()" title="Sair do sistema">Sair</button>
-
     </div>
   </header>
-
+  
   <main class="dash-content">
     <div class="content-header">
       <h2>Seus links</h2>
-      <span class="links-count">{{ linksList.length }} links ativos</span>
+      <span class="links-count">{{ urlsService.links().length }} links ativos</span>
     </div>
-
+    
     <div class="links-grid">
-      @for (link of linksList; track link.slug) {
-        <div class="links-card">
-
-          <div class="card-body" (click)="openAnalyticsModal(link)" style="cursor: pointer;">
-            <div class="link-info">
-              <span class="link-identifier">{{ link.identifier }}</span>
-              <a [href]="BASE_URL + '/' + link.slug" target="_blank" class="short-url">{{link.slug}}</a>
-              <span class="original-url" [title]="link.slug">{{ link.url }}</span>
-            </div>
-
-            <div class="link-analytics">
-              <div class="analytics-header">
-                <span class="clicks-count">
-                  <strong>{{ link.clicks }}</strong> cliques
-                </span>
-
-                @if (link.max_click_count) {
-                  <span class="max-clicks">limite: {{ link.max_click_count }}</span>
-                }
-              </div>
-
-              @if (link.max_click_count) {
-                <div class="progress-bar-bg">
-                  <div class="progress-bar-fill"
-                    [style.width.%]="(link.clicks / link.max_click_count) * 100">
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-
-          <div class="card-actions">
-            <button class="btn-action-edit" (click)="openEditUrlModal(link)" >
-              Editar
-            </button>
-          </div>
-
-        </div>
-      } @empty {
-        <div class="empty-state">
-          <p>Nenhum link encurtado ainda. Comece criando o seu primeiro!</p>
-        </div>
-      }
-    </div>
-
-  </main>
+      @for (link of urlsService.links(); track link.slug) {
+        <app-url 
+        [link]="link" 
+        [gatewayUrl]="GATEWAY_URL"
+        (onEdit)="openEditUrlModal($event)"
+        (onViewAnalytics)="openAnalyticsModal($event)"
+        (onDelete)="onDeleteUrlClick($event)">
+      </app-url>
+    } @empty {
+      <div class="empty-state">
+        <p>Nenhum link encurtado ainda. Comece criando o seu primeiro!</p>
+      </div>
+    }
+  </div>
+</main>
 </div>
 
 @if(isAddUrlModalOpen()) {
@@ -82,22 +47,25 @@
         <button class="btn-close" (click)="closeAddUrlModal()">&times;</button>
       </div>
       
-      <form>
+      <form (ngSubmit)="onCreateUrlSubmit()">
         <div class="form-group">
           <label>Identificador *</label>
-          <input type="text" class="input-control" placeholder="Ex: Campanha Google Ads">
+          <input type="text" class="input-control" placeholder="Ex: Campanha Google Ads"
+          [value]="formIdentifier()" (input)="formIdentifier.set($any($event.target).value)">
         </div>
-
+        
         <div class="form-group">
           <label>URL original *</label>
-          <input type="url" class="input-control" placeholder="https://sua-url-gigante.com/destino">
+          <input type="url" class="input-control" placeholder="https://sua-url-gigante.com/destino"
+          [value]="formUrl()" (input)="formUrl.set($any($event.target).value)">
         </div>
-
+        
         <div class="form-group">
           <label>Limite Máximo de Cliques (Opcional)</label>
-          <input type="number" class="input-control" placeholder="Ex: 500 (Deixe vazio para ilimitado)">
+          <input type="number" class="input-control" placeholder="Ex: 500 (Deixe vazio para ilimitado)"
+          [value]="formMaxClicks() ?? ''" (input)="formMaxClicks.set($any($event.target).value ? +$any($event.target).value : undefined)">
         </div>
-
+        
         <div class="modal-actions">
           <button type="button" class="btn-secondary" (click)="closeAddUrlModal()">Cancelar</button>
           <button type="submit" class="btn-primary">Criar Link</button>
@@ -115,20 +83,22 @@
         <h3>Editar Link</h3>
         <button class="btn-close" (click)="closeEditModal()">&times;</button>
       </div>
-
-      <form>
+      
+      <form (ngSubmit)="onUpdateUrlSubmit()">
         <div class="form-group">
           <label>Identificador</label>
-          <input type="text" class="input-control" [value]="selectedLink()!.identifier">
+          <input type="text" class="input-control" 
+          [value]="formIdentifier()" (input)="formIdentifier.set($any($event.target).value)">
         </div>
-
+        
         <div class="form-group">
           <label>Limite Máximo de Cliques</label>
-          <input type="number" class="input-control" [value]="selectedLink()!.max_click_count">
+          <input type="number" class="input-control" 
+          [value]="formMaxClicks() ?? ''" (input)="formMaxClicks.set($any($event.target).value ? +$any($event.target).value : undefined)">
         </div>
-
+        
         <div class="modal-actions">
-          <button type="button"  class="btn-secondary" (click)="closeEditModal()">Cancelar</button>
+          <button type="button" class="btn-secondary" (click)="closeEditModal()">Cancelar</button>
           <button type="submit" class="btn-primary">Salvar alterações</button>
         </div>
       </form>
@@ -147,52 +117,63 @@
         </div>
         <button class="btn-close" (click)="closeAnalyticsModal()">&times;</button>
       </div>
-
+      
       <div class="modal-body">
         <div class="analytics-info-grid">
           <div class="info-item">
             <label>Link Gerado</label>
-            <span class="info-value highlight">{{ BASE_URL }}/{{ selectedLink()!.slug }}</span>
+            <span class="info-value highlight">{{ GATEWAY_URL }}/{{ selectedLink()!.slug }}</span>
           </div>
           <div class="info-item">
             <label>Cliques atuais</label>
             <span class="info-value">
-              {{ selectedLink()!.clicks }}
+              {{ selectedLink()!.click_count }}
               @if(selectedLink()!.max_click_count) {
                 <small>/ {{ selectedLink()!.max_click_count }}</small>
               }
             </span>
           </div>
         </div>
-
+        
         <div class="info-item full-width">
           <label>URL Original de Destino</label>
           <a [href]="selectedLink()!.url" target="_blank" class="info-url">{{ selectedLink()!.url }}</a>
         </div>
-
+        
         <hr class="modal-divider">
-
+        
         <div class="origin-section">
           <h4>Origem do tráfego</h4>
-          <table class="analytics-table">
-            <thead>
-              <tr>
-                <th>Canal / Referência</th>
-                <th class="text-right">Cliques</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (origin of originsMock; track origin.from) {
+          
+          @if (isLoadingAnalytics()) {
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">Carregando dados...</p>
+          } @else {
+            <table class="analytics-table">
+              <thead>
                 <tr>
-                  <td>{{ origin.from }}</td>
-                  <td class="text-right font-bold">{{ origin.quantity }}</td>
+                  <th>Canal / Referência</th>
+                  <th class="text-right">Cliques</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (item of analyticsData(); track item.referrer) {
+                  <tr>
+                    <td>{{ item.referrer }}</td>
+                    <td class="text-right font-bold">{{ item.quantity }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="2" style="text-align: center; color: var(--text-secondary);">
+                      Nenhum clique registrado com rastreamento de origem ainda.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
         </div>
       </div>
-
+      
       <div class="modal-actions">
         <button class="btn-secondary" (click)="closeAnalyticsModal()">Fechar relatório</button>
       </div>

@@ -1,0 +1,37 @@
+<div class="links-card">
+  <div class="card-body" (click)="onViewAnalytics.emit(link())" style="cursor: pointer;">
+    <div class="link-info">
+      <span class="link-identifier">{{ link().identifier }}</span>
+      <a [href]="gatewayUrl() + '/' + link().slug" target="_blank" class="short-url" (click)="$event.stopPropagation()">
+        {{ link().slug }}
+      </a>
+      <span class="original-url" [title]="link().slug">{{ link().url }}</span>
+    </div>
+    
+    <div class="link-analytics">
+      <div class="analytics-header">
+        <span class="clicks-count">
+          <strong>{{ link().click_count }}</strong> cliques
+        </span>
+        @if (link().max_click_count) {
+          <span class="max-clicks">limite: {{ link().max_click_count }}</span>
+        }
+      </div>
+      
+      @if (link().max_click_count) {
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" [style.width.%]="progressWidth()"></div>
+        </div>
+      }
+    </div>
+  </div>
+  
+  <div class="card-actions">
+    <button class="btn-action-edit" (click)="$event.stopPropagation(); onEdit.emit(link())">
+      Editar
+    </button>
+    <button class="btn-action-delete" (click)="$event.stopPropagation(); onDelete.emit(link())" title="Excluir link">
+      Excluir
+    </button>
+  </div>
+</div>
