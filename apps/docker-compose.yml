@@ -1,13 +1,26 @@
+version: '3.8'
+
 services:
+  # --- BANCOS DE DADOS & CACHE ---
   ziplink_db:
     container_name: ziplink_db
     image: postgres:alpine
     ports:
       - "${POSTGRES_PORT}:5432"
+      - "${GATEWAY_PORT}:${GATEWAY_PORT}" # <-- O Gateway (Go) agora expõe a porta dele por aqui!
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+    networks:
+      - ziplink_network
 
   ziplink_cache:
     container_name: ziplink_cache
@@ -15,3 +28,85 @@ services:
     ports:
       - "${REDIS_PORT}:6379"
     command: redis-server --requirepass ${REDIS_PASSWORD} --appendonly yes
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+    networks:
+      - ziplink_network
+
+  # --- BACKEND (SPRING BOOT) ---
+  ziplink_core:
+    container_name: ziplink_core
+    build:
+      context: ./ziplink_core
+      dockerfile: Dockerfile
+    ports:
+      - "${CORE_PORT}:${CORE_PORT}"
+    environment:
+      - SERVER_PORT=${CORE_PORT}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_COOKIE_NAME=${JWT_COOKIE_NAME}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://ziplink_db:5432/${POSTGRES_DB}
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - SPRING_DATA_REDIS_HOST=ziplink_cache
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
+    depends_on:
+      ziplink_db:
+        condition: service_healthy
+      ziplink_cache:
+        condition: service_healthy
+    networks:
+      - ziplink_network
+
+  # --- GATEWAY / REDIRECT (GO) ---
+  ziplink_gateway:
+    container_name: ziplink_gateway
+    build:
+      context: ./ziplink-gateway
+      dockerfile: Dockerfile
+    network_mode: "service:ziplink_db" # <-- Cola a rede do Go na rede do Postgres
+    environment:
+      - GATEWAY_PORT=${GATEWAY_PORT}
+      - POSTGRES_HOST=127.0.0.1          # Faz o Go achar o banco no localhost dele
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - REDIS_HOST=ziplink_cache
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    depends_on:
+      ziplink_db:
+        condition: service_healthy
+      ziplink_cache:
+        condition: service_healthy
+
+  # --- FRONTEND (ANGULAR) ---
+  ziplink_web:
+    container_name: ziplink_web
+    build:
+      context: ./ziplink-web
+      dockerfile: Dockerfile
+    ports:
+      - "4200:4200"
+    depends_on:
+      ziplink_core:
+        condition: service_started
+      ziplink_gateway:
+        condition: service_started
+    networks:
+      - ziplink_network
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  ziplink_network:
+    driver: bridge
