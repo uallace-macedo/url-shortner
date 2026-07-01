@@ -22,6 +22,7 @@ type (
 		user     string
 		password string
 		db       string
+		host     string // <-- Adicionado o campo host
 		port     string
 	}
 
@@ -45,11 +46,22 @@ func New() *Config {
 		Port: os.Getenv("GATEWAY_PORT"),
 	}
 
+	dbHost := os.Getenv("DB_HOST")
+	if dbHost == "" {
+		dbHost = "localhost"
+	}
+
+	dbPort := os.Getenv("DB_PORT")
+	if dbPort == "" {
+		dbPort = "5432"
+	}
+
 	database := &Database{
 		user:     os.Getenv("POSTGRES_USER"),
 		password: os.Getenv("POSTGRES_PASSWORD"),
 		db:       os.Getenv("POSTGRES_DB"),
-		port:     os.Getenv("POSTGRES_PORT"),
+		host:     dbHost,
+		port:     dbPort,
 	}
 
 	cache := &Cache{
@@ -61,9 +73,10 @@ func New() *Config {
 	cache.Url = fmt.Sprintf("%s:%s", cache.host, cache.port)
 
 	database.Url = fmt.Sprintf(
-		"postgres://%s:%s@localhost:%s/%s",
+		"postgres://%s:%s@%s:%s/%s",
 		database.user,
 		database.password,
+		database.host,
 		database.port,
 		database.db,
 	)

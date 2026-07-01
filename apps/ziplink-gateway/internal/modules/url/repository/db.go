@@ -25,13 +25,14 @@ func NewDatabaseRepository(logger *logger.Logger, db *pgxpool.Pool) *DatabaseRep
 func (d *DatabaseRepository) GetBySlug(ctx context.Context, slug string) *url.Model {
 	query := `
 		SELECT
-			url, slug, click_count, max_click_count
+			id, url, slug, click_count, max_click_count
 	 	FROM urls
 		WHERE slug = $1
 	`
 
 	var found url.Model
 	err := d.db.QueryRow(ctx, query, slug).Scan(
+		&found.Id,
 		&found.Url,
 		&found.Slug,
 		&found.ClickCount,

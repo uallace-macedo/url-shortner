@@ -5,6 +5,7 @@ import (
 )
 
 type Model struct {
+	Id   string `json:"id" db:"id"`
 	Url  string `json:"url" db:"url"`
 	Slug string `json:"slug" db:"slug"`
 

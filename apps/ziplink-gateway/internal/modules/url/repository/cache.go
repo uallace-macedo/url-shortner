@@ -29,10 +29,16 @@ func NewCacheRepository(logger *logger.Logger, client *redis.Client) *CacheRepos
 
 // slug { url, clickCount, maxClickCount, count }
 func (c *CacheRepository) AddToCache(ctx context.Context, data *url.Model) {
+	maxClicks := 0
+	if data.MaxClickCount.Valid {
+		maxClicks = int(data.MaxClickCount.Int64)
+	}
+
 	urlData := map[string]any{
+		"id":            data.Id,
 		"url":           data.Url,
 		"clickCount":    strconv.Itoa(data.ClickCount),
-		"maxClickCount": strconv.Itoa(int(data.MaxClickCount.Int64)),
+		"maxClickCount": strconv.Itoa(maxClicks),
 		"count":         strconv.Itoa(1),
 	}
 
@@ -45,7 +51,7 @@ func (c *CacheRepository) AddToCache(ctx context.Context, data *url.Model) {
 }
 
 func (c *CacheRepository) GetBySlug(ctx context.Context, slug string) *url.Model {
-	var url url.Model
+	var urlModel url.Model
 
 	data, err := c.client.HGetAll(ctx, slug).Result()
 	if err != nil || len(data) == 0 {
@@ -53,19 +59,23 @@ func (c *CacheRepository) GetBySlug(ctx context.Context, slug string) *url.Model
 		return nil
 	}
 
-	url.Slug = slug
-	url.Url = data["slug"]
+	urlModel.Slug = slug
+	urlModel.Url = data["url"]
+	urlModel.Id = data["id"]
 
-	if data["maxClickCount"] != "nil" {
-		intClick, _ := strconv.Atoi(data["clickCount"])
-		intMax, _ := strconv.Atoi(data["maxClickCount"])
+	intClick, _ := strconv.Atoi(data["clickCount"])
+	intMax, _ := strconv.Atoi(data["maxClickCount"])
 
-		url.ClickCount = intClick
-		url.MaxClickCount = pgtype.Int8{Valid: true, Int64: int64(intMax)}
+	if data["maxClickCount"] != "" && intMax > 0 {
+		urlModel.MaxClickCount = pgtype.Int8{Valid: true, Int64: int64(intMax)}
+	} else {
+		urlModel.MaxClickCount = pgtype.Int8{Valid: false, Int64: 0}
 	}
 
 	c.handleCache(ctx, slug)
-	return &url
+	urlModel.ClickCount = intClick + 1
+
+	return &urlModel
 }
 
 func (c *CacheRepository) handleCache(ctx context.Context, slug string) {
